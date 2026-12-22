@@ -25,7 +25,7 @@ El fuego de la web no lo ha aprendido la red: es una regla escrita a mano.
 <!--medidas-->
 <!--/medidas-->
 
-Error cuadrático medio por píxel frente al dibujo original (0 es idéntico), con criaturas que la red no ha visto crecer antes. «Bien» es un error menor que 0,01.
+Error cuadrático medio por píxel frente al dibujo original (0 es idéntico), medido en vidas nuevas: en cada una cambian al azar qué células se actualizan y dónde cae el daño. «Bien» es un error menor que 0,01.
 
 ## Probarlo
 
