@@ -13,12 +13,12 @@
 </head>
 <body>
 <main id="escena">
-  <canvas id="mundo" tabindex="0" aria-label="Jardín de criaturas. Arrastra para prender fuego."></canvas>
+  <canvas id="mundo" tabindex="0" role="img" aria-label="Jardín con ocho criaturas. Arrastra para prenderles fuego; con el teclado, las teclas del 1 al 8 actúan sobre cada una."></canvas>
   <header>
     <h1>Rescoldo</h1>
-    <p id="aviso" role="status">Están creciendo. Nadie las dibuja: cada célula solo ve a sus vecinas.</p>
+    <p id="aviso" role="status">Cargando el jardín…</p>
   </header>
-  <nav id="mandos" aria-label="Herramientas">
+  <nav id="mandos" hidden aria-label="Herramientas">
     <div class="grupo" id="herramientas" role="radiogroup" aria-label="Qué hace tu mano">
       <button role="radio" aria-checked="true" data-h="fuego" title="Prender fuego (F)"><i class="llama"></i><span>Fuego</span></button>
     </div>

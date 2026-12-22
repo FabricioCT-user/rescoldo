@@ -44,7 +44,7 @@ void main() {
 // Fuego: r = llama (1 -> 0), g = brasa (1 -> 0, despacio). Solo arde lo que está vivo.
 const FUEGO = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-uniform sampler2D fuego, vida; uniform uint t; uniform vec4 mecha; uniform float radio; out vec4 o;
+uniform sampler2D fuego, vida; uniform uint t; uniform vec4 mecha[8]; uniform float radio; uniform int tramos; out vec4 o;
 ${AZAR}
 float tramo(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / max(dot(d, d), 1e-4), 0., 1.)); }
 void main() {
@@ -60,7 +60,7 @@ void main() {
         if (v > .3 && v < .9) no *= 1. - (y > 0 ? .022 : y == 0 ? .013 : .008);      // el fuego sube mejor que baja
       }
       if (r > no) f.r = 1.;
-      if (radio > 0. && tramo(gl_FragCoord.xy, mecha.xy, mecha.zw) < radio * (.7 + .5 * azar(p, 7u))) f.r = 1.;
+      float cerca = radio * (.7 + .5 * azar(p, 7u)); for (int i = 0; i < tramos; i++) if (tramo(gl_FragCoord.xy, mecha[i].xy, mecha[i].zw) < cerca) f.r = 1.;
     }
   }
   o = f;
@@ -145,7 +145,7 @@ export class Mundo {
   constructor(lienzo, modelo) {
     const gl = lienzo.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
     if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) throw new Error('sin WebGL2');
-    this.gl = gl; this.lienzo = lienzo; this.modelo = modelo; this.t = 1; this.cola = []; this.tex = [];
+    this.gl = gl; this.lienzo = lienzo; this.modelo = modelo; this.t = 1; this.cola = []; this.tex = []; this.marcos = [];
     gl.bindVertexArray(gl.createVertexArray());
     this.p = Object.fromEntries(Object.entries({ red: RED(modelo.ocultas), fuego: FUEGO, vida: VIDA, aire: AIRE, luz: LUZ, borron: BORRON.replace('vec2(OUT)', 'salida').replace('uniform vec2 d;', 'uniform vec2 d, salida;'), imagen: IMAGEN })
       .map(([n, fs]) => [n, this.programa(fs)]));
@@ -181,7 +181,7 @@ export class Mundo {
     return { t, w, h };
   }
   destino(...x) {
-    const gl = this.gl, f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    const gl = this.gl, f = gl.createFramebuffer(); this.marcos.push(f); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
     x.forEach((q, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, q.t, 0));
     gl.drawBuffers(x.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
     if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('framebuffer');
@@ -190,7 +190,7 @@ export class Mundo {
   }
   /** Crea (o rehace) un mundo de w × h células. */
   medir(w, h) {
-    const gl = this.gl; this.tex.splice(0).forEach((t) => gl.deleteTexture(t)); this.w = w; this.h = h;
+    const gl = this.gl; this.tex.splice(0).forEach((t) => gl.deleteTexture(t)); this.marcos.splice(0).forEach((f) => gl.deleteFramebuffer(f)); this.w = w; this.h = h;
     const est = () => this.destino(...[0, 1, 2, 3].map(() => this.textura(w, h))), uno = (a, b, l) => this.destino(this.textura(a, b, l));
     this.e = [est(), est(), est()]; this.f = [uno(w, h), uno(w, h)]; this.a = [uno(w * 2, h * 2, true), uno(w * 2, h * 2, true)];
     const mw = Math.ceil(w / 4), mh = Math.ceil(h / 4); this.l = [uno(w, h, true), uno(w, h, true), uno(w, h, true)]; this.L = [uno(mw, mh, true), uno(mw, mh, true)];
@@ -210,11 +210,12 @@ export class Mundo {
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  /** Un paso de la red y del fuego. mecha: [x0, y0, x1, y1, radio] en células, o null. */
+  /** Un paso de la red y del fuego. mecha: tramos [x0, y0, x1, y1, radio] en células (hasta 8, o uno suelto), o null. */
   paso(s = 0, mecha = null, todas = false) {
     const [a, b, c] = this.e, S = (d) => ({ s0: d.x[0], s1: d.x[1], s2: d.x[2], s3: d.x[3] }); this.t = (this.t + 1) % 1e9;
     this.usar('red', b, { ...S(a), gen: this.g, t: this.t, todas });
-    this.usar('fuego', this.f[1], { fuego: this.f[0].x[0], vida: a.x[0], t: this.t, mecha: mecha?.slice(0, 4) ?? [0, 0, 0, 0], radio: mecha?.[4] ?? 0 }); this.f.reverse();
+    const ms = !mecha?.length ? [] : Array.isArray(mecha[0]) ? mecha.slice(0, 8) : [mecha];
+    this.usar('fuego', this.f[1], { fuego: this.f[0].x[0], vida: a.x[0], t: this.t, tramos: ms.length, radio: ms[0]?.[4] ?? 0, ...(ms.length ? { mecha: ms.flatMap((m) => m.slice(0, 4)) } : {}) }); this.f.reverse();
     const n = this.cola.splice(0, 16);
     this.usar('vida', c, { ...S(b), antes: a.x[0], fuego: this.f[0].x[0], cuantas: n.length / 2, ...(n.length ? { semillas: new Int32Array(n) } : {}) });
     this.e = [c, a, b];
