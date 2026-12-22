@@ -23,6 +23,15 @@ El fuego de la web no lo ha aprendido la red: es una regla escrita a mano.
 ## Resultados
 
 <!--medidas-->
+Red de 17 088 parámetros, 16 vidas de cada especie:
+
+| Prueba | Error medio | Bien |
+|---|---|---|
+| Crecer desde una célula (200 pasos) | 0,0003 | 100 % |
+| Perder un trozo y curarse | 0,0008 | 99 % |
+| Arder y curarse | 0,0018 | 96 % |
+| Convertirse en otra especie | 0,0004 | 100 % |
+| Seguir viva 2 000 pasos | 0,0003 | 100 % |
 <!--/medidas-->
 
 Error cuadrático medio por píxel frente al dibujo original (0 es idéntico), medido en vidas nuevas: en cada una cambian al azar qué células se actualizan y dónde cae el daño. «Bien» es un error menor que 0,01.

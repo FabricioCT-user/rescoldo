@@ -1,0 +1,73 @@
+{
+ "crecer": {
+  "error_medio": 0.00028,
+  "bien": 1.0,
+  "por_especie": {
+   "naranja": 0.00018,
+   "murcielago": 0.0002,
+   "polilla": 0.0006,
+   "seta": 0.00021,
+   "buho": 0.00036,
+   "carpa": 0.00025,
+   "gato": 0.0003,
+   "farol": 0.00013
+  }
+ },
+ "curar": {
+  "error_medio": 0.00078,
+  "bien": 0.992,
+  "por_especie": {
+   "naranja": 0.00019,
+   "murcielago": 0.00026,
+   "polilla": 0.00405,
+   "seta": 0.00025,
+   "buho": 0.00059,
+   "carpa": 0.00023,
+   "gato": 0.00033,
+   "farol": 0.00031
+  }
+ },
+ "arder": {
+  "error_medio": 0.00179,
+  "bien": 0.961,
+  "por_especie": {
+   "naranja": 0.00074,
+   "murcielago": 0.00202,
+   "polilla": 0.00648,
+   "seta": 0.00046,
+   "buho": 0.00185,
+   "carpa": 0.00081,
+   "gato": 0.00163,
+   "farol": 0.00033
+  }
+ },
+ "cambiar": {
+  "error_medio": 0.00038,
+  "bien": 1.0,
+  "por_especie": {
+   "naranja": 0.00037,
+   "murcielago": 0.00032,
+   "polilla": 0.00059,
+   "seta": 0.00028,
+   "buho": 0.00032,
+   "carpa": 0.0004,
+   "gato": 0.0004,
+   "farol": 0.00036
+  }
+ },
+ "a_2000_pasos": {
+  "error_medio": 0.00029,
+  "bien": 1.0,
+  "por_especie": {
+   "naranja": 0.00019,
+   "murcielago": 0.0002,
+   "polilla": 0.00058,
+   "seta": 0.00025,
+   "buho": 0.0004,
+   "carpa": 0.00024,
+   "gato": 0.0003,
+   "farol": 0.00015
+  }
+ },
+ "iteraciones": 35653
+}
