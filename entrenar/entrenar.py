@@ -39,6 +39,19 @@ def heridas(n, lado, az):
     return m
 
 
+def incendio(viva, az, pasos):
+    """Máscaras de un fuego como el de la web: prende en una franja, avanza hacia arriba y deja un rato la zona sin células."""
+    lado = viva.shape[-1]; yy, xx = torch.meshgrid(torch.arange(lado), torch.arange(lado), indexing="ij")
+    cx, cy = az.uniform(10, lado - 10, 2); an, al = az.uniform(4, 16), az.uniform(2, 6)
+    arde = ((xx - cx).abs() < an) & ((yy - cy).abs() < al); quemada = arde.clone(); out = []
+    for t in range(pasos):
+        if t < 26 and t % 2 == 0:
+            v = torch.nn.functional.pad(arde.float()[None, None], (1, 1, 0, 2)); v = torch.nn.functional.max_pool2d(v, 3, 1)[0, 0][:lado]
+            nueva = (v > 0) & ~quemada & (torch.rand(lado, lado) < .22); arde = nueva | (arde & (torch.rand(lado, lado) < .8)); quemada |= nueva
+        out.append((~quemada).float()[None])
+    return out
+
+
 def error(x, y):
     return ((x[:, :4] - y) ** 2).mean((1, 2, 3))
 
@@ -83,7 +96,13 @@ def main():
         if it > 1500: x[-3:] *= heridas(3, a.lado, az)
         if it > 4000 and az.random() < .5: k[-4] = int(az.integers(E))                       # metamorfosis: el mismo cuerpo, otro gen
         g = mapa_genes(k, a.lado); x.requires_grad_(False)
-        for _ in range(int(az.integers(48, 80))): x = red(x, g)
+        T = int(az.integers(48, 80)); fuegos = {}
+        if it > 1500 and az.random() < .5:                     # una criatura arde al principio del recorrido y le queda el resto para curarse
+            fuegos[int(a.lote - 1)] = incendio(x[-1:, 3:4], az, int(az.integers(16, 34)))
+        for t in range(T):
+            x = red(x, g)
+            for j, ms in fuegos.items():
+                if t < len(ms): m = torch.ones(a.lote, 1, a.lado, a.lado); m[j] = ms[t]; x = x * m
         e = error(x, obj[k]); sobra = (x - x.clamp(-2, 2)).abs().mean() + (x[:, :4] - x[:, :4].clamp(0, 1)).abs().mean() * .2
         fallo = e.mean() + 0.1 * sobra
         opt.zero_grad(); fallo.backward()
