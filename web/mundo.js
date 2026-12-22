@@ -228,8 +228,9 @@ export class Mundo {
     this.usar('imagen', null, { s0: x(e), s1: e.x[1], s2: e.x[2], fuego: x(this.f[0]), aire: x(this.a[0]), cerca: x(l2), lejos: x(m1), pantalla: [this.lienzo.width, this.lienzo.height], origen, celda, s, senales, raton });
   }
   /** Lee los 4 primeros canales (o los que se pidan) para contar vida y para las pruebas. */
-  leer(i = 0) {
-    const gl = this.gl, d = new Float32Array(this.w * this.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, this.e[0].f); gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
+  leer(i = 0, de = this.e[0]) {
+    const gl = this.gl, d = new Float32Array(this.w * this.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, de.f); gl.readBuffer(gl.COLOR_ATTACHMENT0 + i);
     gl.readPixels(0, 0, this.w, this.h, gl.RGBA, gl.FLOAT, d); return d;
   }
+  arden() { const d = this.leer(0, this.f[0]); let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] > 0; return n; }
 }

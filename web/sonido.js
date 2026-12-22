@@ -10,7 +10,8 @@ export class Sonido {
     for (let k = 0; k < 46; k++) { const i = Math.random() * (d.length - 900) | 0, f = .15 + Math.random() * .7; for (let j = 0; j < 700; j++) d[i + j] += (Math.random() * 2 - 1) * f * Math.exp(-j / (30 + 90 * f)); }
     const s = c.createBufferSource(); s.buffer = n; s.loop = true; this.g = c.createGain(); this.g.gain.value = 0; s.connect(this.g).connect(c.destination); s.start();
   }
-  mecha(baja) { if (this.si) this.g.gain.setTargetAtTime(baja ? .5 : 0, this.ctx.currentTime, baja ? .05 : .9); }
+  /** n: células en llamas ahora mismo. */
+  fuego(n) { this.g.gain.setTargetAtTime(Math.min(.6, Math.sqrt(n) / 40), this.ctx.currentTime, .3); }
   nota(k) {
     if (!this.si) return; const c = this.ctx, t = c.currentTime;
     [0, .09, .2].forEach((r, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = 196 * 2 ** (([0, 3, 5, 7, 10, 12, 15, 17][k] + i * 7) / 12);

@@ -22,7 +22,7 @@ function colocar() {
     const f = Math.floor(i / cols), en = f === filas - 1 ? 8 - f * cols : cols;
     return { k: viejas[i]?.k ?? i, x: Math.round(izq + paso * (i % cols + .5 + (cols - en) / 2)), y: Math.round(sup + HUECO * (f + .5)), vacia: 0 };
   });
-  est.mundo.medir(W, H); genes(); est.ancho = lienzo.clientWidth;
+  est.mundo.medir(W, H); genes(); est.ancho = lienzo.clientWidth; est.alto = lienzo.clientHeight;
   est.plantas.forEach((p, i) => { p.siembra = performance.now() + (quieto ? 0 : 250 + i * 170); });
 }
 
@@ -72,14 +72,14 @@ function mano() {
   const radio = (e) => e.pointerType === 'touch' ? 3.6 : 2.6; let baja = false;
   lienzo.addEventListener('pointerdown', (e) => {
     lienzo.setPointerCapture(e.pointerId); const p = pos(e);
-    if (est.mano === 'fuego') { baja = true; est.mecha = [...p, ...p, radio(e)]; est.sonido.mecha(true); }
+    if (est.mano === 'fuego') { baja = true; est.previo = p; est.mecha = est.pulsado = [...p, ...p, radio(e)]; }
     else transformar(cual(...p), est.mundo.modelo.especies.indexOf(est.mano));
   });
   lienzo.addEventListener('pointermove', (e) => {
     const p = pos(e); est.raton = [...p, est.mano === 'fuego' ? radio(e) : 0, e.pointerType === 'mouse' && est.mano === 'fuego' ? 1 : 0];
-    if (baja) { if (est.mecha) { est.mecha[0] = p[0]; est.mecha[1] = p[1]; } else est.mecha = [...p, ...p, radio(e)]; }
+    if (baja) { est.pulsado = [...p, ...p, radio(e)]; if (est.mecha) { est.mecha[2] = p[0]; est.mecha[3] = p[1]; } else est.mecha = [...est.previo, ...p, radio(e)]; est.previo = p; }
   });
-  const sube = () => { baja = false; est.sonido.mecha(false); }; lienzo.addEventListener('pointerup', sube); lienzo.addEventListener('pointercancel', sube);
+  const sube = () => { baja = false; est.pulsado = null; }; lienzo.addEventListener('pointerup', sube); lienzo.addEventListener('pointercancel', sube);
   lienzo.addEventListener('pointerleave', () => { est.raton[3] = 0; });
 }
 
@@ -89,6 +89,7 @@ function censo(ahora) {
   for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > .1) viva[cual(i % w, (i / w) | 0)]++;
   est.plantas.forEach((p, i) => { p.vivas = viva[i]; if (viva[i] < 6 && !p.siembra) p.siembra = ahora + 1700; });
   est.vivas = viva.reduce((a, b) => a + b, 0);
+  if (est.sonido.si) est.sonido.fuego(est.mundo.arden());
 }
 
 function bucle() {
@@ -99,7 +100,7 @@ function bucle() {
     deuda += dt; let n = 0;
     while (deuda >= RITMO && n < 3) {
       est.plantas.forEach((p) => { if (p.siembra && ahora >= p.siembra) { p.siembra = 0; est.mundo.sembrar(p.x, p.y); } });
-      const m = est.mecha ?? est.chispas.shift() ?? null; if (est.mecha) { est.mecha = est.mechaFija ? est.mecha : null; }
+      const m = est.mecha ?? est.chispas.shift() ?? est.pulsado ?? null; est.mecha = null;
       est.mundo.paso(ahora / 1000, m); deuda -= RITMO; n++; if (++cuenta % 30 === 0) censo(ahora);
     }
     if (n === 3) deuda = 0;
@@ -115,7 +116,7 @@ async function empezar() {
   est.chispas = []; est.sonido = new Sonido();
   try { est.mundo = new Mundo(lienzo, modelo); } catch (e) { console.error(e); decir('Este navegador no puede mostrar el jardín: necesita WebGL2 con texturas de coma flotante.'); $('#mandos').hidden = true; return; }
   colocar(); mandos(); mano(); bucle();
-  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (lienzo.clientWidth !== est.ancho || innerWidth > 700) colocar(); }, 200); });
+  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { if (lienzo.clientWidth !== est.ancho || lienzo.clientHeight !== est.alto) colocar(); }, 200); });
   lienzo.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
   window.rescoldo = est; document.documentElement.dataset.listo = '1';
 }

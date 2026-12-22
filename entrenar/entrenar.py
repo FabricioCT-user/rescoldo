@@ -66,6 +66,7 @@ def main():
     p.add_argument("--hilos", type=int, default=5); p.add_argument("--lote", type=int, default=8); p.add_argument("--lado", type=int, default=48)
     p.add_argument("--ocultas", type=int, default=OCULTAS); p.add_argument("--tasa", type=float, default=2e-3); p.add_argument("--semilla", type=int, default=0)
     p.add_argument("--pasos", type=int, default=0, help="parar tras N iteraciones (pruebas)"); a = p.parse_args()
+    if a.lote < 4: p.error("--lote tiene que ser al menos 4")
     torch.set_num_threads(a.hilos); torch.set_flush_denormal(True); torch.manual_seed(a.semilla); az = np.random.default_rng(a.semilla); ruta = RAIZ / a.salida; ruta.parent.mkdir(exist_ok=True)
     obj = objetivos(a.lado); E = len(ESPECIES); red = Celula(ocultas=a.ocultas); opt = torch.optim.Adam(red.parameters(), lr=a.tasa, betas=(0.9, 0.99))
     P = 512; pool = semilla(P, a.lado); esp = torch.arange(P) % E; it = 0; usados = 0.0
