@@ -78,7 +78,8 @@ def main():
     p = argparse.ArgumentParser(); p.add_argument("--salida", default="modelos/a"); p.add_argument("--minutos", type=float, default=240)
     p.add_argument("--hilos", type=int, default=5); p.add_argument("--lote", type=int, default=8); p.add_argument("--lado", type=int, default=48)
     p.add_argument("--ocultas", type=int, default=OCULTAS); p.add_argument("--tasa", type=float, default=2e-3); p.add_argument("--semilla", type=int, default=0)
-    p.add_argument("--pasos", type=int, default=0, help="parar tras N iteraciones (pruebas)"); a = p.parse_args()
+    p.add_argument("--pasos", type=int, default=0, help="parar tras N iteraciones (pruebas)")
+    p.add_argument("--vejez", action="store_true", help="refinado final: menos heridas y metamorfosis, para que los cuerpos envejezcan sin deshacerse"); a = p.parse_args()
     if a.lote < 4: p.error("--lote tiene que ser al menos 4")
     torch.set_num_threads(a.hilos); torch.set_flush_denormal(True); torch.manual_seed(a.semilla); az = np.random.default_rng(a.semilla); ruta = RAIZ / a.salida; ruta.parent.mkdir(exist_ok=True)
     obj = objetivos(a.lado); E = len(ESPECIES); red = Celula(ocultas=a.ocultas); opt = torch.optim.Adam(red.parameters(), lr=a.tasa, betas=(0.9, 0.99))
@@ -93,8 +94,9 @@ def main():
         i = torch.from_numpy(az.choice(P, a.lote, replace=False)); x = pool[i]; k = esp[i]
         with torch.no_grad(): i, x, k = (v[torch.argsort(error(x, obj[k]), descending=True)] for v in (i, x, k))
         x[:1] = semilla(1, a.lado); k[0] = int(az.integers(E))
-        if it > 1500: x[-3:] *= heridas(3, a.lado, az)
-        if it > 4000 and az.random() < .5: k[-4] = int(az.integers(E))                       # metamorfosis: el mismo cuerpo, otro gen
+        h = 1 if a.vejez else 3                               # sin --vejez casi ningún cuerpo pasa muchos pasos tranquilo
+        if it > 1500: x[-h:] *= heridas(h, a.lado, az)
+        if it > 4000 and az.random() < (.2 if a.vejez else .5): k[-4] = int(az.integers(E))                       # metamorfosis: el mismo cuerpo, otro gen
         g = mapa_genes(k, a.lado); x.requires_grad_(False)
         T = int(az.integers(48, 80)); fuegos = {}
         if it > 1500 and az.random() < .5:                     # una criatura arde al principio del recorrido y le queda el resto para curarse
