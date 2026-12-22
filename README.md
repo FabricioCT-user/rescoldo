@@ -1,6 +1,11 @@
 # Rescoldo
 
+[![Pruebas](https://github.com/FabricioCT-user/rescoldo/actions/workflows/pruebas.yml/badge.svg)](https://github.com/FabricioCT-user/rescoldo/actions/workflows/pruebas.yml)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+
 Ocho criaturas hechas de células que crecen desde una sola, arden y vuelven a formarse. Todas comparten la misma red neuronal, entrenada desde cero para este proyecto; la web la ejecuta en la tarjeta gráfica con WebGL2 y sin dependencias.
+
+**[Abrir el jardín](https://fabricioct-user.github.io/rescoldo/)**
 
 ![Las ocho criaturas ardiendo y curándose](docs/jardin.webp)
 
@@ -36,6 +41,24 @@ Red de 17 088 parámetros, 16 vidas de cada especie:
 
 Error cuadrático medio por píxel frente al dibujo original (0 es idéntico), medido en vidas nuevas: en cada una cambian al azar qué células se actualizan y dónde cae el daño. «Bien» es un error menor que 0,01.
 
+### Límites
+
+- Curarse de una quemadura es lo que peor hace: 4 de cada 100 veces el cuerpo no vuelve del todo a su forma.
+- Solo sabe hacer estas ocho especies. Añadir otra obliga a volver a entrenar.
+- Necesita un navegador con WebGL2.
+
+## Estructura
+
+| Carpeta | Contenido |
+|---|---|
+| `especies/` | Los ocho dibujos originales, en SVG y PNG |
+| `entrenar/` | La red en PyTorch, el entrenamiento, la exportación y las figuras |
+| `web/` | La web: `mundo.js` ejecuta la red en la tarjeta gráfica y `red.js` hace lo mismo en JavaScript, para comprobarla |
+| `modelos/` | Curvas de los tres entrenamientos. La red publicada es la `b` |
+| `tests/` | Paridad entre PyTorch, JavaScript y WebGL2, y la web en Firefox |
+
+GitHub Actions pasa las pruebas en cada cambio y solo publica la web si van bien.
+
 ## Probarlo
 
 ```bash
@@ -45,13 +68,14 @@ python -m http.server -d web 8000     # y abrir http://localhost:8000
 Entrenar (solo CPU; unas horas) y exportar:
 
 ```bash
+pip install -r requirements.txt
 PY=python bash entrenar/noche.sh          # se puede parar y reanudar
 python -m entrenar.exportar modelos/b     # escribe web/modelo.json
 python -m entrenar.figuras modelos/b      # figuras y medidas
 bash probar.sh                            # paridad Python/JavaScript y la web en Firefox
 ```
 
-Hace falta Python con `torch`, `numpy` y `pillow`; para las pruebas de la web, `uv` y Firefox.
+`noche.sh` usa `systemd-run`, así que pide Linux con systemd. Para las pruebas de la web, `uv` y Firefox.
 
 ## Origen
 

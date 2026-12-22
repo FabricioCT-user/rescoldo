@@ -1,7 +1,8 @@
 """La red en JavaScript da lo mismo que en PyTorch (con pesos al azar, 12 pasos, todas las células a la vez)."""
-import json, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import torch
+NODE = os.environ.get("NODE") or ("/usr/bin/node" if Path("/usr/bin/node").exists() else shutil.which("node"))
 RAIZ = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(RAIZ))
 from entrenar.red import Celula, mapa_genes, semilla
 
@@ -13,7 +14,7 @@ with tempfile.TemporaryDirectory() as t:
     js = f"""import {{ leerModelo, paso }} from '{RAIZ}/web/red.js'; import fs from 'fs';
 let m = leerModelo(JSON.parse(fs.readFileSync('{t}/m.json'))), x = new Float32Array(JSON.parse(fs.readFileSync('{t}/x.json')));
 for (let i = 0; i < 12; i++) x = paso(m, x, 24, 24, new Uint8Array(576).fill(5), () => true); console.log(JSON.stringify([...x]));"""
-    Path(f"{t}/a.mjs").write_text(js); y = torch.tensor(json.loads(subprocess.run(["/usr/bin/node", f"{t}/a.mjs"], capture_output=True, text=True, check=True).stdout)).view(24, 24, 16)
+    Path(f"{t}/a.mjs").write_text(js); y = torch.tensor(json.loads(subprocess.run([NODE, f"{t}/a.mjs"], capture_output=True, text=True, check=True).stdout)).view(24, 24, 16)
 with torch.no_grad():
     for _ in range(12): x = red(x, mapa_genes(torch.tensor([5]), 24), torch.ones(1, 1, 24, 24))
 z = x[0].permute(1, 2, 0); d = (y - z).abs().max().item()

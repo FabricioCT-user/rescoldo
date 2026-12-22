@@ -9,3 +9,7 @@ build/
 modelos/*.pt
 modelos/*.log
 modelos/*.png
+
+# notas de trabajo locales
+CLAUDE.md
+ESTADO.md
