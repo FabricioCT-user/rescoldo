@@ -37,8 +37,8 @@ Entrenar (solo CPU; unas horas) y exportar:
 
 ```bash
 PY=python bash entrenar/noche.sh          # se puede parar y reanudar
-python -m entrenar.exportar modelos/a     # escribe web/modelo.json
-python -m entrenar.figuras modelos/a      # figuras y medidas
+python -m entrenar.exportar modelos/b     # escribe web/modelo.json
+python -m entrenar.figuras modelos/b      # figuras y medidas
 bash probar.sh                            # paridad Python/JavaScript y la web en Firefox
 ```
 
