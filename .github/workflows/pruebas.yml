@@ -31,7 +31,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install selenium
-      - run: python -B tests/navegador.py
+      # La máquina no tiene tarjeta gráfica: WebGL2 por software (Mesa) en una pantalla virtual
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb libegl1 libgles2 libgl1 libglx-mesa0 libegl-mesa0 libgl1-mesa-dri
+      - run: xvfb-run -a python -B tests/navegador.py
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
 
   # La web solo se publica si pasan todas las pruebas
   publicar:
