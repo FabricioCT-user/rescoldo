@@ -41,7 +41,10 @@ try:
       e.trazo.length = 0; da('pointerdown', 1, 50, 200); da('pointerdown', 2, 400, 200); da('pointermove', 1, 90, 200); r.push(Math.max(...e.trazo.map((t) => Math.hypot(t[2] - t[0], t[3] - t[1]))) * e.celda / e.escala < 60);
       da('pointerup', 2, 400, 200); r.push(e.dedos.has(1) && !e.dedos.has(2)); da('pointermove', 1, 90, 400); da('pointermove', 1, 300, 400); r.push(e.trazo.length === 5); da('pointerup', 1, 300, 400); r.push(e.dedos.size === 0);
       da('pointerdown', 3, 50, 200, { button: 2, pointerType: 'mouse' }); r.push(e.dedos.size === 0);
-      const x = e.mundo.gl.getExtension('WEBGL_lose_context'), M = e.mundo; x.loseContext(); await new Promise((q) => setTimeout(q, 300)); r.push(e.roto); x.restoreContext(); await new Promise((q) => setTimeout(q, 2500)); r.push(!e.roto && e.mundo !== M && e.mundo.gl.getError() === 0 && e.mundo.leer().some((a) => a > .1));
+      const x = e.mundo.gl.getExtension('WEBGL_lose_context'), M = e.mundo; x.loseContext(); await new Promise((q) => setTimeout(q, 300)); r.push(e.roto); x.restoreContext();
+      // sin tarjeta gráfica (GitHub Actions) tarda más en rebrotar: se le dan hasta 20 s
+      const volvio = () => !e.roto && e.mundo !== M && e.mundo.gl.getError() === 0 && e.mundo.leer().some((a) => a > .1); let ok = false;
+      for (let i = 0; i < 80 && !ok; i++) { await new Promise((q) => setTimeout(q, 250)); ok = volvio(); } r.push(ok);
       return r;"""); print("revisión:", v); assert v == [True] * 7, v
     for w in (500, 1440):
         f.set_window_size(w, 985); js("document.documentElement.style.fontSize = '200%'; await new Promise((q) => setTimeout(q, 500)); return 1")
