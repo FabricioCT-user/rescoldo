@@ -1,0 +1,38 @@
+@font-face { font-family: Handjet; src: url(fuentes/handjet.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Atkinson; src: url(fuentes/atkinson.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+:root { --noche: #0b0910; --tierra: #17131d; --linea: #362d3b; --ceniza: #b9adb4; --papel: #f7ece0; --brasa: #ff8a3c; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--noche); color: var(--papel); font: 400 1.0625rem/1.6 Atkinson, system-ui, sans-serif; scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+#escena { position: relative; height: 100svh; min-height: 30rem; overflow: hidden; }
+#mundo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; outline: none; }
+header { position: absolute; top: max(1.1rem, env(safe-area-inset-top)); left: clamp(1rem, 3vw, 2.5rem); right: clamp(1rem, 3vw, 2.5rem); display: flex; align-items: baseline; gap: 1.5rem; pointer-events: none; }
+h1 { font: 600 clamp(2.6rem, 5vw, 4rem)/.8 Handjet, monospace; letter-spacing: -.01em; font-variation-settings: 'ELSH' 2, 'ELGR' 1; }
+#aviso { color: var(--ceniza); max-width: 46ch; text-wrap: balance; line-height: 1.35; transition: opacity .3s; }
+#mandos { position: absolute; bottom: max(1.1rem, env(safe-area-inset-bottom)); left: clamp(1rem, 3vw, 2.5rem); display: flex; flex-wrap: wrap; gap: .75rem; }
+.grupo { display: flex; background: rgb(23 19 29 / .86); border: 1px solid var(--linea); border-radius: 10px; padding: 4px; gap: 2px; }
+button { font: inherit; font-size: .95rem; color: var(--ceniza); background: none; border: 0; border-radius: 7px; min-height: 44px; padding: 0 .8rem; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+button:hover { color: var(--papel); background: rgb(255 255 255 / .06); }
+button[aria-checked=true], button[aria-pressed=true] { color: var(--papel); background: rgb(255 138 60 / .2); box-shadow: inset 0 0 0 1px rgb(255 138 60 / .65); }
+:focus-visible { outline: 2px solid var(--brasa); outline-offset: 2px; }
+#mundo:focus-visible { outline-offset: -4px; }
+button img { width: 32px; height: 32px; image-rendering: pixelated; display: block; }
+button.especie { padding: 0 6px; }
+.llama { width: 18px; height: 22px; background: linear-gradient(#ffd27a, var(--brasa) 55%, #d9480f); clip-path: polygon(50% 0, 62% 26%, 80% 40%, 96% 66%, 82% 92%, 50% 100%, 18% 92%, 4% 66%, 24% 48%, 34% 22%); }
+#abajo { position: absolute; right: clamp(1rem, 3vw, 2.5rem); bottom: max(1.7rem, env(safe-area-inset-bottom)); color: var(--papel); text-underline-offset: .3em; text-decoration-color: var(--brasa); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 1080px) { #abajo { bottom: auto; top: 1.6rem; } #aviso { display: none; } }
+@media (max-width: 700px) { #mandos { right: 1rem; } .grupo { width: 100%; justify-content: space-between; } #herramientas { display: grid; grid-template-columns: 1fr repeat(4, auto); } #herramientas [data-h=fuego] { grid-row: span 2; justify-content: center; } .grupo button { padding-inline: .5rem; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+article { max-width: 68rem; margin: 0 auto; padding: clamp(4rem, 10vw, 8rem) clamp(1rem, 4vw, 2.5rem) 6rem; display: grid; grid-template-columns: minmax(0, 1fr); }
+article p { max-width: 64ch; color: #ddd0d2; text-wrap: pretty; }
+article b { color: var(--papel); font-weight: 700; font-variant-numeric: tabular-nums; }
+h2 { font: 550 clamp(2rem, 4vw, 2.9rem)/1 Handjet, monospace; margin: 4.5rem 0 1rem; text-wrap: balance; font-variation-settings: 'ELSH' 2; }
+h2:first-child { margin-top: 0; }
+figure { margin: 2.2rem 0 0; }
+figure img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+figcaption { color: var(--ceniza); font-size: .95rem; margin-top: .8rem; }
+.nota { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--linea); font-size: .95rem; }
+a { color: var(--brasa); }
+@media (max-width: 700px) { figure { overflow-x: auto; } figure img { min-width: 44rem; } }

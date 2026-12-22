@@ -1,0 +1,39 @@
+"""Abre la web en Firefox sin ventana: la GPU da lo mismo que JavaScript, crece, arde y se regenera. Uso: python tests/navegador.py [--fotos carpeta]"""
+import functools, http.server, json, sys, threading, time
+from pathlib import Path
+from selenium import webdriver
+RAIZ = Path(__file__).resolve().parent.parent; fotos = Path(sys.argv[sys.argv.index("--fotos") + 1]) if "--fotos" in sys.argv else None
+
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *_): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=RAIZ / "web")); threading.Thread(target=srv.serve_forever, daemon=True).start()
+o = webdriver.FirefoxOptions(); o.add_argument("-headless"); o.set_preference("webgl.force-enabled", True); o.set_preference("ui.prefersReducedMotion", 1)
+f = webdriver.Firefox(options=o); f.set_script_timeout(100)
+def foto(n):
+    if fotos: fotos.mkdir(parents=True, exist_ok=True); f.save_screenshot(str(fotos / f"{n}.png"))
+def js(c): return f.execute_async_script("const fin = arguments[arguments.length - 1]; (async () => {" + c + "})().then(fin, (e) => fin('ERROR ' + e + ' ' + e.stack))")
+PASOS = """const e = window.rescoldo, M = e.mundo; let s = 1; const da = (n) => { for (let i = 0; i < n; i++) M.paso(s += .03, e.chispas.shift() ?? null); };
+const cuenta = () => { const d = M.leer(); let v = 0; for (let i = 3; i < d.length; i += 4) v += d[i] > .1; return v; };"""
+try:
+    f.set_window_size(1440, 900 + 85); f.get(f"http://127.0.0.1:{srv.server_address[1]}/")
+    for _ in range(100):
+        if js("return document.documentElement.dataset.listo") == "1": break
+        time.sleep(.1)
+    else: raise SystemExit("la página no arranca: " + str(js("return document.querySelector('#aviso').textContent")))
+    d = js("""const { leerModelo, paso, plantar } = await import('./red.js'), { Mundo } = await import('./mundo.js');
+      const m = leerModelo(await (await fetch('modelo.json')).json()), M = new Mundo(document.createElement('canvas'), m), g = new Uint8Array(2304); for (let i = 0; i < 2304; i++) g[i] = i % 48 < 24 ? 1 : 4;
+      M.medir(48, 48); M.genes(g); let x = new Float32Array(48 * 48 * 16); plantar(x, 48, 24, 24); M.sembrar(24, 24); M.paso(0, null, true);
+      for (let i = 0; i < 20; i++) { M.paso(0, null, true); x = paso(m, x, 48, 48, g, () => true); }
+      let d = 0, v = 0; for (let k = 0; k < 4; k++) { const y = M.leer(k); for (let i = 0; i < 2304; i++) for (let c = 0; c < 4; c++) { d = Math.max(d, Math.abs(y[i * 4 + c] - x[i * 16 + k * 4 + c])); v = Math.max(v, Math.abs(x[i * 16 + k * 4 + c])); } }
+      return [d, v];""")
+    print("GPU frente a JavaScript, 20 pasos:", d); assert not isinstance(d, str) and d[0] < .03 * max(1, d[1]), d
+    r = js(PASOS + "e.plantas.forEach((p) => { p.siembra = 0; M.sembrar(p.x, p.y); }); da(260); return cuenta();"); print("células vivas tras crecer:", r); time.sleep(.3); foto("1-crecidas")
+    r2 = js(PASOS + "e.plantas.slice(0, 5).forEach((p) => e.chispas.push([p.x - 9, p.y + 8, p.x + 6, p.y + 9, 4])); da(24); return cuenta();"); time.sleep(.2); foto("2-arden")
+    r3 = js(PASOS + "da(60); return cuenta();"); time.sleep(.2); foto("3-brasas"); r4 = js(PASOS + "da(260); return cuenta();"); time.sleep(.2); foto("4-curadas")
+    print("quemando:", r2, "brasas:", r3, "curadas:", r4)
+    js("document.querySelector('#senales').click(); await new Promise((r) => setTimeout(r, 900)); return 1"); foto("5-senales"); js("document.querySelector('#senales').click(); return 1")
+    f.set_window_size(500, 900); time.sleep(1); js(PASOS + "da(200); return 1"); foto("6-movil")
+    ancho = js("return [document.documentElement.scrollWidth, innerWidth]"); assert ancho[0] <= ancho[1], ancho
+    if "--rapido" not in sys.argv: assert r > 1500 and r3 < r and r4 > .85 * r, (r, r2, r3, r4)
+    print("navegador: todo bien")
+finally: f.quit(); srv.shutdown()

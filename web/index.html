@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rescoldo</title>
+<meta name="description" content="Ocho criaturas hechas de células que comparten una sola red neuronal. Préndeles fuego: vuelven a crecer.">
+<meta name="theme-color" content="#0b0910">
+<link rel="icon" href="especies/farol.png">
+<link rel="preload" href="fuentes/handjet.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="escena">
+  <canvas id="mundo" tabindex="0" aria-label="Jardín de criaturas. Arrastra para prender fuego."></canvas>
+  <header>
+    <h1>Rescoldo</h1>
+    <p id="aviso" role="status">Están creciendo. Nadie las dibuja: cada célula solo ve a sus vecinas.</p>
+  </header>
+  <nav id="mandos" aria-label="Herramientas">
+    <div class="grupo" id="herramientas" role="radiogroup" aria-label="Qué hace tu mano">
+      <button role="radio" aria-checked="true" data-h="fuego" title="Prender fuego (F)"><i class="llama"></i><span>Fuego</span></button>
+    </div>
+    <div class="grupo">
+      <button id="arrasar" title="Quemarlo todo (Q)">Quemarlo todo</button>
+      <button id="senales" aria-pressed="false" title="Ver lo que las células se dicen (S)">Ver señales</button>
+      <button id="sonido" aria-pressed="false" title="Sonido (M)">Sonido</button>
+    </div>
+  </nav>
+  <a id="abajo" href="#como">Cómo funciona</a>
+</main>
+<article id="como">
+  <h2>Una regla para ocho cuerpos</h2>
+  <p>En el jardín no hay ningún dibujo guardado. Hay una cuadrícula de células y todas ejecutan la misma red neuronal, que tiene <b data-m="parametros">unos pocos miles de</b> números. En cada paso, una célula mira a sus ocho vecinas y decide cómo cambiar un poco. No sabe dónde está ni qué forma tiene el conjunto.</p>
+  <figure><img src="figuras/crecer.png" width="1728" height="288" loading="lazy" alt="Un búho creciendo desde un punto en seis momentos"><figcaption>De una sola célula a un búho. Pasos 4, 12, 24, 40, 64 y 200.</figcaption></figure>
+  <h2>Por qué se curan</h2>
+  <p>Durante el entrenamiento les arrancábamos trozos al azar y solo se premiaba a la red si el cuerpo volvía a su sitio. Aprendió a que las células de la herida reconstruyan lo que falta a partir de lo que cuentan las de alrededor. Si el fuego se lo lleva todo, queda un rescoldo: una célula, suficiente para empezar otra vez.</p>
+  <figure><img src="figuras/curar.png" width="1728" height="288" loading="lazy" alt="Una polilla sin un ala que la recupera en seis momentos"><figcaption>Una polilla pierde media ala. Entera, recién herida y a los 12, 30, 60 y 160 pasos.</figcaption></figure>
+  <h2>Por qué se transforman</h2>
+  <p>Cada célula lleva además un gen, un número del uno al ocho. Al tocar una criatura con otra especie solo cambia ese número: el cuerpo que había sigue ahí y tiene que reorganizarse.</p>
+  <figure><img src="figuras/cambiar.png" width="1728" height="288" loading="lazy" alt="Un gato que se convierte en carpa en seis momentos"><figcaption>Un gato recibe el gen de la carpa. Pasos 0, 8, 20, 36, 64 y 160.</figcaption></figure>
+  <h2>Qué se dicen las células</h2>
+  <p>De los 16 números que guarda cada célula, cuatro son su color y su vida. Los otros doce no significan nada para nosotros: son señales que la red se inventó para orientarse. El botón «Ver señales» pinta tres de ellas.</p>
+  <h2>Lo que no hace</h2>
+  <p id="limites">El fuego no lo ha aprendido la red: es una regla aparte, escrita a mano. Y las criaturas no siempre salen bien: a veces una herida deja una cicatriz o una transformación se queda a medias. Quemarla del todo suele arreglarlo.</p>
+  <p class="nota">La idea de los autómatas celulares neuronales es de Mordvintsev, Randazzo, Niklasson y Levin (<a href="https://distill.pub/2020/growing-ca/">Growing Neural Cellular Automata</a>, 2020). Los dibujos, los genes compartidos, el fuego y todo el código son de este proyecto.</p>
+</article>
+</body>
+</html>
